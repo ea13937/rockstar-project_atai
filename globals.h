@@ -78,11 +78,13 @@ inline Texture2D logotypeTexture;
 inline Sound key1Sound, key2Sound, key3Sound, key4Sound, keyMissSound;
 
 // Program State
-inline enum ProgramState {
-    menuState,
-    playingState,
-    endState
-} programState = menuState;
+enum ProgramState {
+    menuState = 0,
+    playingState = 1,
+    endState = 2
+};
+
+ProgramState programState = menuState;
 
 // track.h
 inline void loadTrack();

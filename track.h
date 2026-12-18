@@ -30,15 +30,39 @@ inline bool isValidStroke(unsigned int key, long long ms)
     return false;
 }
 
+inline void missKey(){
+     stop(key1Sound);
+     stop(key2Sound);
+     stop(key3Sound);
+     stop(key4Sound);
+     play(keyMissSound);
+     combo = 0;
+     misses++;
+}
+
 inline void registerKeyPress(unsigned int key)
 {
     if (isValidStroke(key, dtmsSince(startTime))) {
         switch (key) {
-        // TODO
+        case KEY_ONE:
+            play(key1Sound);
+            break;
+            case KEY_TWO:
+            play(key2Sound);
+            break; 
+            case KEY_THREE:
+            play(key3Sound);
+            break;
+            case KEY_FOUR:
+            play(key4Sound);
+            break;
         }
-        // TODO
+        score = 0, combo = 0, maxCombo = 0, misses = 0;
+        score++;
+        combo++;
+        maxCombo = std::max(maxCombo, combo );
     } else {
-        // TODO
+        missKey();
     }
 }
 
@@ -49,7 +73,7 @@ inline void checkForLateKeys()
         if (track[i].type != KEY_NULL && ms > track[i].timestamp) {
             if (ms - track[i].timestamp > reactionEpsilon + forgivenessEpsilon) {
                 track[i].type = KEY_NULL;
-                // TODO
+                missKey();
             }
         }
     }
