@@ -60,15 +60,14 @@ inline void drawFretboard()
 {
     const float xOffset = screenSize.x / 2.0f - 2.0f * keySize;
     const float yLimit = screenSize.y * bridgeOffset;
-    const float movementSpeed = keySize / static_cast<float>(reactionEpsilon * 2);
-    const float timeOffset = track[trackSize-1].timestamp - dtmsSince(startTime);
 
-    for (int delta = timeOffset; index = 0; delta > -trackSpacing; delta -= barsDistance, ++index) {
-        long long yOffset = -delta * movementSpeed;
-        if (yOffset > yLimit) break;
-        if (yOffset < 0) continue;
-        Color barColor = index % 2 ? GRAY : DARKGRAY;
-        DrawLineEx({xOffset, yOffset}, {xOffset + keySize*4.0f, yOffset}, barsWidth, barColor)
+    const float movementSpeed = keySize / static_cast<float>(reactionEpsilon * 2);
+    const long long timeOffset = track[trackSize - 1].timestamp - dtmsSince(startTime);
+
+    for (int delta = timeOffset, index = 0; delta > -trackSpacing; delta -= barsDistance, index++) {
+        const float yOffset = yLimit - movementSpeed * delta;
+        const Color barColor = (index % 2 == 0) ? LIGHTGRAY : GRAY;
+        DrawLineEx({ xOffset, yOffset }, { xOffset + 4.0f * keySize, yOffset }, barsWidth, barColor);
     }
 
     for (int i = 0; i < 4; ++i) {
@@ -90,33 +89,26 @@ inline void drawKeys()
         const KeyboardKey type = track[i].type;
         const long long ms = track[i].timestamp;
 
-        Texture2D keyTexture;
+        long long remaining = ms - currentTime;
 
-        switch (type) {
+        float y = yLimit - movementSpeed * remaining;
+
+        if (y >= 0 && y <= yLimit) {
+            switch (track[i].type) {
             case KEY_ONE:
-            keyTexture = key1Texture;
-            break;
+                drawTexture(key1Texture, { xOffset, y }, keySize);
+                break;
             case KEY_TWO:
-            keyTexture = key2Texture;
-            break;
+                drawTexture(key2Texture, { xOffset + keySize, y }, keySize);
+                break;
             case KEY_THREE:
-            keyTexture = key3Texture;
-            break;
+                drawTexture(key3Texture, { xOffset + 2 * keySize, y }, keySize);
+                break;
             case KEY_FOUR:
-            keyTexture = key4Texture;
-            break;
+                drawTexture(key4Texture, { xOffset + 3 * keySize, y }, keySize);
+                break;
+            }
         }
-
-        Vector2 pos = {
-            xOffset + (type - KEY_ONE) * keySize,
-            yLimit - (ms - currentTime) * movementSpeed - 0.5f * keySize
-        };
-
-        if (pos.y > yLimit - 0.5f * keySize) {
-            pos.y = yLimit - 0.5f * keySize;
-        }
-
-        drawTexture(keyTexture, pos, keySize);
     }
 }
 
@@ -140,28 +132,25 @@ inline void drawEndScreen()
         { 0.5f, 0.4f }
     };
     drawText(scoreText);
-
     Text maxComboText = {
-        "Max Combo: " + std::to_string(maxCombo),
-        WHITE,
-        &defaultFont,
-        40.0f,
-        3.0f,
-        { 0.5f, 0.5f }
-    };
-    drawText(maxComboText);
-
-    Text missesText = {
-        "Misses: " + std::to_string(misses),
+        "MaxCombo: " + std::to_string(maxCombo),
         WHITE,
         &defaultFont,
         40.0f,
         3.0f,
         { 0.5f, 0.6f }
     };
+    drawText(maxComboText);
+    Text missesText =
+    {
+        "Misses: " + std::to_string(misses),
+        WHITE,
+        &defaultFont,
+        40.0f,
+        3.0f,
+        { 0.5f, 0.8f }
+    };
     drawText(missesText);
-
-    drawText(endSubtitle);
 }
 
 #endif // GRAPHICS_H
